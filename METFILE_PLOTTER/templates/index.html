@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MetFile Plotter - Web Application</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 2px solid #e9ecef;
+        }
+        
+        .section-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #495057;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 2px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #495057;
+        }
+        
+        input[type="text"],
+        input[type="number"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #dee2e6;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #218838;
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+        
+        .error-box {
+            background: #ffebee;
+            border-left: 4px solid #f44336;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            color: #c62828;
+        }
+        
+        .success-box {
+            background: #e8f5e9;
+            border-left: 4px solid #4caf50;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            color: #2e7d32;
+        }
+        
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+        
+        .checkbox-group {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 2px solid #dee2e6;
+            padding: 10px;
+            border-radius: 5px;
+            background: white;
+        }
+        
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            padding: 5px;
+        }
+        
+        .checkbox-item input {
+            margin-right: 8px;
+        }
+        
+        #plotImage {
+            width: 100%;
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .filter-item {
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .grid-2, .grid-3, .grid-4 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 MetFile Plotter</h1>
+            <p>Satellite Data Visualization - Web Application</p>
+        </div>
+        
+        <div class="content">
+            <!-- Folder Selection Section -->
+            <div class="section">
+                <div class="section-title">📁 Folder Selection</div>
+                <div class="form-group">
+                    <label for="folderPath">Enter folder path containing .met files:</label>
+                    <input type="text" id="folderPath" placeholder="C:\path\to\met\files" value="">
+                </div>
+                <button class="btn btn-primary" onclick="uploadFolder()">Load Files</button>
+                <div id="uploadStatus" class="hidden"></div>
+                <div id="loadingUpload" class="loading">
+                    <div class="spinner"></div>
+                    <p>Processing files...</p>
+                </div>
+            </div>
+            
+            <!-- File Information Section -->
+            <div class="section">
+                <div class="section-title">📋 File Information</div>
+                <div id="fileInfo" class="info-box">
+                    <p>No data loaded. Please select a folder containing .met files.</p>
+                </div>
+            </div>
+            
+            <!-- Component Selection Section -->
+            <div class="section">
+                <div class="section-title">🎯 Component Selection</div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="xComponent">X-axis (Time/ID):</label>
+                        <select id="xComponent">
+                            <option value="">Select X component</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="yComponent">Y-axis (Parameters):</label>
+                        <select id="yComponent">
+                            <option value="">Select Y component</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Data Filtering Section -->
+            <div class="section">
+                <div class="section-title">🔍 Data Filtering</div>
+                
+                <div class="grid-2" style="margin-bottom: 15px;">
+                    <div class="form-group">
+                        <label for="modeId">ModeID(s):</label>
+                        <input type="text" id="modeId" placeholder="e.g., 122,75">
+                        <small style="color: #6c757d;">Comma-separated values</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="startDate">Start Date:</label>
+                        <input type="text" id="startDate" placeholder="YYYY-MM-DD or DD-MON-YYYY">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="endDate">End Date:</label>
+                    <input type="text" id="endDate" placeholder="YYYY-MM-DD or DD-MON-YYYY">
+                </div>
+                
+                <div style="margin-top: 20px;">
+                    <h4>Advanced Filters</h4>
+                    <div id="advancedFilters"></div>
+                    <div class="grid-3" style="margin-top: 10px;">
+                        <select id="filterParam">
+                            <option value="">Select parameter</option>
+                        </select>
+                        <select id="filterCondition">
+                            <option value="=">=</option>
+                            <option value="!=">!=</option>
+                            <option value=">">&gt;</option>
+                            <option value=">=">&gt;=</option>
+                            <option value="<">&lt;</option>
+                            <option value="<=">&lt;=</option>
+                            <option value="contains">contains</option>
+                        </select>
+                        <input type="text" id="filterValue" placeholder="Value">
+                    </div>
+                    <button class="btn btn-secondary" onclick="addFilter()" style="margin-top: 10px;">Add Filter</button>
+                </div>
+                
+                <div style="margin-top: 15px;">
+                    <button class="btn btn-success" onclick="applyFilters()">Apply Filters</button>
+                    <button class="btn btn-danger" onclick="clearFilters()">Clear Filters</button>
+                    <span id="filterStatus" style="margin-left: 15px; font-weight: 600;"></span>
+                </div>
+            </div>
+            
+            <!-- Output Column Selection -->
+            <div class="section">
+                <div class="section-title">📋 Output Column Selection</div>
+                <p style="margin-bottom: 10px; color: #6c757d;">Select columns to include in exported data:</p>
+                <div id="columnCheckboxes" class="checkbox-group">
+                    <p style="text-align: center; color: #999;">Load data to see available columns</p>
+                </div>
+                <div style="margin-top: 10px;">
+                    <button class="btn btn-secondary" onclick="selectAllColumns()">Select All</button>
+                    <button class="btn btn-secondary" onclick="deselectAllColumns()">Deselect All</button>
+                    <button class="btn btn-success" onclick="exportData()">Export to CSV</button>
+                </div>
+            </div>
+            
+            <!-- Plot Configuration Section -->
+            <div class="section">
+                <div class="section-title">📊 Plot Configuration</div>
+                
+                <div class="grid-2" style="margin-bottom: 15px;">
+                    <div class="form-group">
+                        <label for="plotType">Plot Type:</label>
+                        <select id="plotType" onchange="togglePlotOptions()">
+                            <option value="Scatter Plot">Scatter Plot</option>
+                            <option value="Line Plot">Line Plot</option>
+                            <option value="Bar Plot">Bar Plot</option>
+                            <option value="Histogram">Histogram</option>
+                            <option value="Box Plot">Box Plot</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="sampleSize">Sample Size:</label>
+                        <select id="sampleSize">
+                            <option value="0">All Data</option>
+                            <option value="2000" selected>2000 Points</option>
+                            <option value="1000">1000 Points</option>
+                            <option value="500">500 Points</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <h4 style="margin: 15px 0 10px 0;">Text Customization</h4>
+                <div class="grid-2" style="margin-bottom: 15px;">
+                    <div class="form-group">
+                        <label for="plotTitle">Plot Title:</label>
+                        <input type="text" id="plotTitle" placeholder="Leave empty for default">
+                    </div>
+                    <div class="form-group">
+                        <label for="xLabel">X-Axis Label:</label>
+                        <input type="text" id="xLabel" placeholder="Leave empty for default">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="yLabel">Y-Axis Label:</label>
+                    <input type="text" id="yLabel" placeholder="Leave empty for default">
+                </div>
+                
+                <h4 style="margin: 15px 0 10px 0;">Advanced Options</h4>
+                <div class="grid-3">
+                    <div class="form-group">
+                        <label for="alpha">Transparency:</label>
+                        <input type="number" id="alpha" min="0" max="1" step="0.1" value="0.7">
+                    </div>
+                    <div class="form-group">
+                        <label for="colorScheme">Color Scheme:</label>
+                        <select id="colorScheme">
+                            <option value="tab10">Tab10</option>
+                            <option value="Set1">Set1</option>
+                            <option value="Dark2">Dark2</option>
+                            <option value="viridis">Viridis</option>
+                            <option value="plasma">Plasma</option>
+                            <option value="coolwarm">Coolwarm</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="markerSize">Marker Size:</label>
+                        <input type="number" id="markerSize" min="1" max="50" value="5">
+                    </div>
+                </div>
+                
+                <div class="grid-3" style="margin-top: 10px;">
+                    <div class="form-group">
+                        <label for="barWidth">Bar Width:</label>
+                        <input type="number" id="barWidth" min="0.1" max="1" step="0.1" value="0.8">
+                    </div>
+                    <div class="form-group">
+                        <label for="numBins">Number of Bins:</label>
+                        <input type="number" id="numBins" min="5" max="200" value="20">
+                    </div>
+                    <div>
+                        <label>
+                            <input type="checkbox" id="showGrid" checked> Show Grid
+                        </label>
+                        <br>
+                        <label>
+                            <input type="checkbox" id="showLegend" checked> Show Legend
+                        </label>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 20px;">
+                    <button class="btn btn-primary" onclick="generatePlot()">Generate Plot</button>
+                    <button class="btn btn-secondary" onclick="getStatistics()">Show Statistics</button>
+                </div>
+            </div>
+            
+            <!-- Plot Display Section -->
+            <div class="section">
+                <div class="section-title">📈 Plot Display</div>
+                <div id="loadingPlot" class="loading">
+                    <div class="spinner"></div>
+                    <p>Generating plot...</p>
+                </div>
+                <div id="plotContainer">
+                    <p style="text-align: center; color: #999; padding: 40px;">
+                        Select components and click 'Generate Plot' to visualize data
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Statistics Display -->
+            <div id="statisticsSection" class="section hidden">
+                <div class="section-title">📊 Statistics</div>
+                <div id="statisticsContent"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let advancedFiltersList = [];
+        
+        function uploadFolder() {
+            const folderPath = document.getElementById('folderPath').value.trim();
+            if (!folderPath) {
+                showMessage('uploadStatus', 'Please enter a folder path', 'error');
+                return;
+            }
+            
+            document.getElementById('loadingUpload').style.display = 'block';
+            document.getElementById('uploadStatus').classList.add('hidden');
+            
+            const formData = new FormData();
+            formData.append('folder_path', folderPath);
+            
+            fetch('/upload_folder', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('loadingUpload').style.display = 'none';
+                
+                if (data.success) {
+                    showMessage('uploadStatus', 
+                        `Successfully loaded ${data.file_count} files!<br>
+                        Total data points: ${data.total_points}<br>
+                        X-axis options: ${data.x_components.length} | Y-axis options: ${data.y_components.length}`,
+                        'success');
+                    
+                    // Update components
+                    updateComponents(data.x_components, data.y_components, data.all_parameters);
+                    
+                    // Update file info
+                    document.getElementById('fileInfo').innerHTML = 
+                        `<strong>✅ Data Loaded Successfully</strong><br>
+                        Files: ${data.file_count} | Data points: ${data.total_points}<br>
+                        X-axis options: ${data.x_components.length} | Y-axis options: ${data.y_components.length}`;
+                } else {
+                    showMessage('uploadStatus', `Error: ${data.error}`, 'error');
+                }
+            })
+            .catch(error => {
+                document.getElementById('loadingUpload').style.display = 'none';
+                showMessage('uploadStatus', `Error: ${error.message}`, 'error');
+            });
+        }
+        
+        function updateComponents(xComps, yComps, allParams) {
+            // Update X component
+            const xSelect = document.getElementById('xComponent');
+            xSelect.innerHTML = '<option value="">Select X component</option>';
+            xComps.forEach(comp => {
+                const option = document.createElement('option');
+                option.value = comp;
+                option.textContent = comp;
+                xSelect.appendChild(option);
+            });
+            
+            // Update Y component
+            const ySelect = document.getElementById('yComponent');
+            ySelect.innerHTML = '<option value="">Select Y component</option>';
+            yComps.forEach(comp => {
+                const option = document.createElement('option');
+                option.value = comp;
+                option.textContent = comp;
+                ySelect.appendChild(option);
+            });
+            
+            // Update filter parameter dropdown
+            const filterSelect = document.getElementById('filterParam');
+            filterSelect.innerHTML = '<option value="">Select parameter</option>';
+            allParams.filter(p => p !== 'filename' && p !== 'DateAndID').forEach(param => {
+                const option = document.createElement('option');
+                option.value = param;
+                option.textContent = param;
+                filterSelect.appendChild(option);
+            });
+            
+            // Update column checkboxes
+            const checkboxDiv = document.getElementById('columnCheckboxes');
+            checkboxDiv.innerHTML = '';
+            allParams.filter(p => p !== 'filename').forEach(param => {
+                const div = document.createElement('div');
+                div.className = 'checkbox-item';
+                div.innerHTML = `
+                    <input type="checkbox" id="col_${param}" value="${param}" checked>
+                    <label for="col_${param}">${param}</label>
+                `;
+                checkboxDiv.appendChild(div);
+            });
+        }
+        
+        function addFilter() {
+            const param = document.getElementById('filterParam').value;
+            const condition = document.getElementById('filterCondition').value;
+            const value = document.getElementById('filterValue').value.trim();
+            
+            if (!param || !value) {
+                alert('Please select a parameter and enter a value');
+                return;
+            }
+            
+            advancedFiltersList.push({parameter: param, condition: condition, value: value});
+            
+            const filterDiv = document.getElementById('advancedFilters');
+            const filterItem = document.createElement('div');
+            filterItem.className = 'filter-item';
+            filterItem.innerHTML = `
+                ${param} ${condition} ${value}
+                <button class="btn btn-danger" style="float: right; padding: 5px 10px;" 
+                        onclick="removeFilter(${advancedFiltersList.length - 1})">Remove</button>
+            `;
+            filterDiv.appendChild(filterItem);
+            
+            document.getElementById('filterValue').value = '';
+        }
+        
+        function removeFilter(index) {
+            advancedFiltersList.splice(index, 1);
+            refreshFilterDisplay();
+        }
+        
+        function refreshFilterDisplay() {
+            const filterDiv = document.getElementById('advancedFilters');
+            filterDiv.innerHTML = '';
+            advancedFiltersList.forEach((filter, index) => {
+                const filterItem = document.createElement('div');
+                filterItem.className = 'filter-item';
+                filterItem.innerHTML = `
+                    ${filter.parameter} ${filter.condition} ${filter.value}
+                    <button class="btn btn-danger" style="float: right; padding: 5px 10px;" 
+                            onclick="removeFilter(${index})">Remove</button>
+                `;
+                filterDiv.appendChild(filterItem);
+            });
+        }
+        
+        function applyFilters() {
+            const formData = new FormData();
+            formData.append('modeid', document.getElementById('modeId').value);
+            formData.append('start_date', document.getElementById('startDate').value);
+            formData.append('end_date', document.getElementById('endDate').value);
+            
+            advancedFiltersList.forEach(filter => {
+                formData.append('filter_param[]', filter.parameter);
+                formData.append('filter_condition[]', filter.condition);
+                formData.append('filter_value[]', filter.value);
+            });
+            
+            fetch('/apply_filters', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('filterStatus').textContent = 
+                        `Showing ${data.filtered_rows} of ${data.total_rows} data points`;
+                    document.getElementById('filterStatus').style.color = '#28a745';
+                    alert('Filters applied successfully!');
+                } else {
+                    alert(`Error: ${data.error}`);
+                }
+            })
+            .catch(error => alert(`Error: ${error.message}`));
+        }
+        
+        function clearFilters() {
+            document.getElementById('modeId').value = '';
+            document.getElementById('startDate').value = '';
+            document.getElementById('endDate').value = '';
+            document.getElementById('filterValue').value = '';
+            advancedFiltersList = [];
+            document.getElementById('advancedFilters').innerHTML = '';
+            document.getElementById('filterStatus').textContent = '';
+            
+            fetch('/clear_filters', { method: 'POST' })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Filters cleared successfully!');
+                }
+            });
+        }
+        
+        function generatePlot() {
+            const xComp = document.getElementById('xComponent').value;
+            const yComp = document.getElementById('yComponent').value;
+            
+            if (!xComp || !yComp) {
+                alert('Please select both X and Y components');
+                return;
+            }
+            
+            document.getElementById('loadingPlot').style.display = 'block';
+            document.getElementById('plotContainer').innerHTML = '';
+            
+            const formData = new FormData();
+            formData.append('x_component', xComp);
+            formData.append('y_component', yComp);
+            formData.append('plot_type', document.getElementById('plotType').value);
+            formData.append('sample_size', document.getElementById('sampleSize').value);
+            formData.append('alpha', document.getElementById('alpha').value);
+            formData.append('marker_size', document.getElementById('markerSize').value);
+            formData.append('num_bins', document.getElementById('numBins').value);
+            formData.append('bar_width', document.getElementById('barWidth').value);
+            formData.append('color_scheme', document.getElementById('colorScheme').value);
+            formData.append('show_grid', document.getElementById('showGrid').checked ? 'true' : 'false');
+            formData.append('show_legend', document.getElementById('showLegend').checked ? 'true' : 'false');
+            formData.append('plot_title', document.getElementById('plotTitle').value);
+            formData.append('x_label', document.getElementById('xLabel').value);
+            formData.append('y_label', document.getElementById('yLabel').value);
+            
+            fetch('/generate_plot', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('loadingPlot').style.display = 'none';
+                
+                if (data.success) {
+                    document.getElementById('plotContainer').innerHTML = 
+                        `<img id="plotImage" src="data:image/png;base64,${data.image}" alt="Plot">
+                         <p style="text-align: center; margin-top: 10px; color: #6c757d;">
+                            Total points plotted: ${data.total_points}
+                         </p>`;
+                } else {
+                    document.getElementById('plotContainer').innerHTML = 
+                        `<div class="error-box">Error: ${data.error}</div>`;
+                }
+            })
+            .catch(error => {
+                document.getElementById('loadingPlot').style.display = 'none';
+                document.getElementById('plotContainer').innerHTML = 
+                    `<div class="error-box">Error: ${error.message}</div>`;
+            });
+        }
+        
+        function getStatistics() {
+            const xComp = document.getElementById('xComponent').value;
+            const yComp = document.getElementById('yComponent').value;
+            
+            if (!xComp || !yComp) {
+                alert('Please select both X and Y components');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('x_component', xComp);
+            formData.append('y_component', yComp);
+            
+            fetch('/get_statistics', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const statsDiv = document.getElementById('statisticsSection');
+                    statsDiv.classList.remove('hidden');
+                    
+                    let html = `
+                        <div class="info-box">
+                            <strong>Dataset Information:</strong><br>
+                            Total files: ${data.total_files}<br>
+                            Total data points: ${data.total_points}
+                        </div>
+                        <h4>Component Statistics</h4>
+                        <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+                            <thead>
+                                <tr style="background: #f8f9fa;">
+                                    <th style="padding: 10px; border: 1px solid #dee2e6;">Statistic</th>
+                                    <th style="padding: 10px; border: 1px solid #dee2e6;">${xComp}</th>
+                                    <th style="padding: 10px; border: 1px solid #dee2e6;">${yComp}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                    `;
+                    
+                    const stats = ['count', 'mean', 'std', 'min', '25%', '50%', '75%', 'max'];
+                    stats.forEach(stat => {
+                        html += `<tr>
+                            <td style="padding: 10px; border: 1px solid #dee2e6; font-weight: 600;">${stat}</td>
+                            <td style="padding: 10px; border: 1px solid #dee2e6;">${data.statistics[xComp][stat]?.toFixed(4) || 'N/A'}</td>
+                            <td style="padding: 10px; border: 1px solid #dee2e6;">${data.statistics[yComp][stat]?.toFixed(4) || 'N/A'}</td>
+                        </tr>`;
+                    });
+                    
+                    html += '</tbody></table>';
+                    
+                    if (data.correlation !== undefined) {
+                        html += `<div class="success-box" style="margin-top: 15px;">
+                            <strong>Correlation:</strong> ${data.correlation.toFixed(4)}
+                        </div>`;
+                    }
+                    
+                    document.getElementById('statisticsContent').innerHTML = html;
+                    
+                    // Scroll to statistics
+                    statsDiv.scrollIntoView({ behavior: 'smooth' });
+                } else {
+                    alert(`Error: ${data.error}`);
+                }
+            })
+            .catch(error => alert(`Error: ${error.message}`));
+        }
+        
+        function exportData() {
+            const checkboxes = document.querySelectorAll('#columnCheckboxes input[type="checkbox"]:checked');
+            
+            if (checkboxes.length === 0) {
+                alert('Please select at least one column to export');
+                return;
+            }
+            
+            const formData = new FormData();
+            checkboxes.forEach(cb => {
+                formData.append('selected_columns[]', cb.value);
+            });
+            
+            fetch('/export_data', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.blob();
+                } else {
+                    return response.json().then(data => {
+                        throw new Error(data.error || 'Export failed');
+                    });
+                }
+            })
+            .then(blob => {
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.style.display = 'none';
+                a.href = url;
+                a.download = 'metfile_export.csv';
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                alert('Data exported successfully!');
+            })
+            .catch(error => alert(`Error: ${error.message}`));
+        }
+        
+        function selectAllColumns() {
+            document.querySelectorAll('#columnCheckboxes input[type="checkbox"]').forEach(cb => {
+                cb.checked = true;
+            });
+        }
+        
+        function deselectAllColumns() {
+            document.querySelectorAll('#columnCheckboxes input[type="checkbox"]').forEach(cb => {
+                cb.checked = false;
+            });
+        }
+        
+        function togglePlotOptions() {
+            const plotType = document.getElementById('plotType').value;
+            
+            // Show/hide marker size for Scatter and Line plots
+            document.getElementById('markerSize').disabled = 
+                !(plotType === 'Scatter Plot' || plotType === 'Line Plot');
+            
+            // Show/hide bar width for Bar plots
+            document.getElementById('barWidth').disabled = plotType !== 'Bar Plot';
+            
+            // Show/hide bins for Histogram
+            document.getElementById('numBins').disabled = plotType !== 'Histogram';
+        }
+        
+        function showMessage(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            element.classList.remove('hidden');
+            element.className = type === 'error' ? 'error-box' : 'success-box';
+            element.innerHTML = message;
+        }
+        
+        // Initialize plot options visibility
+        togglePlotOptions();
+    </script>
+</body>
+</html>
